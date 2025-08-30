@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Confía en Dios</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .box {
+      width: 90%;
+      max-width: 480px;
+      min-height: 320px;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+      color: white;
+    }
+
+    .box:hover { transform: translateY(-5px); }
+    .overlay { background: rgba(0,0,0,0.6); padding: 20px; border-radius: 15px; }
+    h2 { margin-top: 0; margin-bottom: 15px; font-size: 22px; }
+    p { font-size: 18px; margin-top: 15px; line-height: 1.6; }
+    .hidden { display: none; }
+
+    button {
+      margin: 6px;
+      padding: 12px 18px;
+      border-radius: 25px;
+      border: none;
+      background: #bdbdbd;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.15);
+      transition: all 0.3s ease;
+    }
+
+    button:hover { transform: scale(1.1) rotate(-1deg); box-shadow: 0px 6px 15px rgba(0,0,0,0.25); }
+    #mainBtn { background: #ff7043; font-size: 16px; padding: 14px 25px; }
+
+    /* Botones de opciones (aparecen después de "Opciones") */
+    .optionBtn {
+      margin: 10px 0;
+      padding: 20px 30px;      
+      border-radius: 30px;     
+      border: none;
+      color: white;
+      font-weight: bold;
+      font-size: 20px;         
+      cursor: pointer;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+    }
+
+    /* Animación al tocar o pasar */
+    .optionBtn:hover, .optionBtn:active {
+      transform: scale(1.1);
+      box-shadow: 0px 6px 18px rgba(0,0,0,0.3);
+    }
+
+    /* Gradientes lineales por estado */
+    .ansiedad { background: linear-gradient(135deg, #56CCF2 0%, #2F80ED 100%); }
+    .depresion { background: linear-gradient(135deg, #9D50BB 0%, #6E48AA 100%); }
+    .soledad { background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%); }
+    .culpa { background: linear-gradient(135deg, #F7971E 0%, #FFD200 100%); color: #333; }
+    .miedo { background: linear-gradient(135deg, #f85032 0%, #e73827 100%); }
+    .inseguridad { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: #333; }
+
+    #backBtn {
+      background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+      padding: 12px 25px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 30px;
+      border: none;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+
+    #backBtn:hover { transform: scale(1.1) rotate(-1deg); box-shadow: 0px 8px 20px rgba(0,0,0,0.4); }
+
+    footer p { font-size: 15px !important; color: #333; opacity: 0.5; margin: 0; }
+    footer { position: fixed; bottom: 5px; right: 10px; }
+    #player { display: none; }
+
+    @media (max-width: 600px) {
+      .box { padding: 15px; }
+      button { padding: 14px 20px; font-size: 15px; }
+      #backBtn { padding: 14px 20px; font-size: 15px; }
+      .optionBtn { padding: 22px 30px; font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="box" id="box">
+    <div class="overlay" id="overlayContent"></div>
+  </div>
+
+  <div id="player"></div> <!-- Contenedor para YouTube API -->
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    const box = document.getElementById("box");
+    const overlayContent = document.getElementById("overlayContent");
+
+    const images = [
+      "imagenes/imagen1.jpg", "imagenes/imagen2.jpg", "imagenes/imagen3.jpg", "imagenes/imagen4.png",
+      "imagenes/imagen5.jpg", "imagenes/imagen6.jpg", "imagenes/imagen7.jpg", "imagenes/imagen8.jpg",
+      "imagenes/imagen9.jpg", "imagenes/imagen10.jpg", "imagenes/imagen11.jpg", "imagenes/imagen12.jpg",
+      "imagenes/imagen13.jpg", "imagenes/imagen14.jpg", "imagenes/imagen15.jpg", "imagenes/imagen16.jpg",
+      "imagenes/imagen17.jpg", "imagenes/imagen18.jpg", "imagenes/imagen19.jpg", "imagenes/imagen20.jpg",
+      "imagenes/imagen21.jpg", "imagenes/imagen22.jpg", "imagenes/imagen23.jpg", "imagenes/imagen24.jpg",
+      "imagenes/imagen25.jpg", "imagenes/imagen26.jpg", "imagenes/imagen27.jpg", "imagenes/imagen28.jpg",
+      "imagenes/imagen29.jpg", "imagenes/imagen30.jpg"
+    ];
+    
+    let availableImages = [...images];
+
+    function getRandomImage() {
+      if (availableImages.length === 0) availableImages = [...images];
+      const idx = Math.floor(Math.random() * availableImages.length);
+      const selected = availableImages[idx];
+      availableImages.splice(idx, 1);
+      return selected;
+    }
+
+    const verses = {
+      1: {
+        "Filipenses 4:6-7": "Por nada estéis afanosos, sino sean conocidas vuestras peticiones delante de Dios en toda oración y ruego, con acción de gracias. Y la paz de Dios, que sobrepasa todo entendimiento, guardará vuestros corazones y vuestros penamientos en Cristo Jesus.",
+        "1 Pedro 5:7": "Echando toda vuestra ansiedad sobre él, porque él tiene cuidado de vosotros.",
+        "Mateo 6:25-27": "Por tanto os digo: No os afanéis por vuestra vida, qué habéis de comer o qué habéis de beber; ni por vuestro cuerpo, qué habéis de vestir. ¿No es la vida más que el alimento, y el cuerpo más que el vestido? Mirad las aves del cielo, que no siembran, ni siegan, ni recogen en graneros; y vuestro Padre celestial las alimenta. ¿No valéis vosotros mucho más que ellas?",
+        "Mateo 6:34": "Así que, no os afanéis por el día de mañana, porque el día de mañana traerá su afán. Basta a cada día su propio mal.", 
+        "Salmos 55:22": "Echa sobre Jehová tu carga, y él te sustentará; No dejará para siempre caído al justo.", 
+        "Isaias 26:3": "Tú guardarás en completa paz a aquel cuyo pensamiento en ti persevera; porque en ti ha confiado.", 
+        "Proverbios 12:25": "La congoja en el corazón del hombre lo abate; Mas la buena palabra lo alegra.", 
+        "Salmos 94:19": "En la multitud de mis pensamientos dentro de mí, Tus consolaciones alegraban mi alma.", 
+        "Salmos 37:5": "Encomienda a Jehová tu camino, Y confía en él; y él hará.", 
+        "Juan 14:27": "La paz os dejo, mi paz os doy; yo no os la doy como el mundo la da. No se turbe vuestro corazón, ni tenga miedo.", 
+        "Mateo 11:28-30": "Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar. Llevad mi yugo sobre vosotros, y aprended de mí, que soy manso y humilde de corazón; y hallaréis descanso para vuestras almas; porque mi yugo es fácil, y ligera mi carga.", 
+        "Salmos 121:1-2": "Alzaré mis ojos a los montes; ¿De dónde vendrá mi socorro? Mi socorro viene de Jehová, Que hizo los cielos y la tierra.", 
+        "Isaias 41:13": "Porque yo Jehová soy tu Dios, quien te sostiene de tu mano derecha, y te dice: No temas, yo te ayudo.", 
+        "Salmos 46:1": "Dios es nuestro amparo y fortaleza, Nuestro pronto auxilio en las tribulaciones.", 
+        "Proverbios 3:5-6": "Fíate de Jehová de todo tu corazón, Y no te apoyes en tu propia prudencia. Reconócelo en todos tus caminos, Y él enderezará tus veredas."
+      },
+
+      2: {
+        "Salmos 34:18": "Cercano está Jehová a los quebrantados de corazón; y salva a los contritos de espíritu.",
+        "Isaías 41:10": "No temas, porque yo estoy contigo; no desmayes, porque yo soy tu Dios...",
+        "Salmos 42:11": "¿Por qué te abates, oh alma mía, Y por qué te turbas dentro de mí? Espera en Dios; porque aún he de alabarle, Salvación mía y Dios mío.", 
+        "Salmos 147:3": "El sana a los quebrantados de corazón, Y venda sus heridas.", 
+        "Lamentaciones 3:22-23": "Por la misericordia de Jehová no hemos sido consumidos, porque nunca decayeron sus misericordias. Nuevas son cada mañana; grande es tu fidelidad.", 
+        "Mateo 11:28": "Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar.", 
+        "Salmos 40:1-3": "Pacientemente esperé a Jehová, Y se inclinó a mí, y oyó mi clamor. Y me hizo sacar del pozo de la desesperación, del lodo cenagoso; Puso mis pies sobre peña, y enderezó mis pasos. Puso luego en mi boca cántico nuevo, alabanza a nuestro Dios. Verán esto muchos, y temerán, Y confiarán en Jehová.",
+        "Salmos 30:5": "Porque un momento será su ira, Pero su favor dura toda la vida. Por la noche durará el lloro, Y a la mañana vendrá la alegría.", 
+        "Salmos 23:4": "Aunque ande en valle de sombra de muerte, No temeré mal alguno, porque tú estarás conmigo; Tu vara y tu cayado me infundirán aliento.", 
+        "Isaias 40:29-31": "El da esfuerzo al cansado, y multiplica las fuerzas al que no tiene ningunas. Los muchachos se fatigan y se cansan, los jóvenes flaquean y caen; pero los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas; correrán, y no se cansarán; caminarán, y no se fatigarán.", 
+        "2 Corintios 1:3-4": "Bendito sea el Dios y Padre de nuestro Señor Jesucristo, Padre de misericordias y Dios de toda consolación, el cual nos consuela en todas nuestras tribulaciones, para que podamos también nosotros consolar a los que están en cualquier tribulación, por medio de la consolación con que nosotros somos consolados por Dios.", 
+        "Juan 16:33": "Estas cosas os he hablado para que en mí tengáis paz. En el mundo tendréis aflicción; pero confiad, yo he vencido al mundo.", 
+        "Apocalipsis 21:4": "Enjugará Dios toda lágrima de los ojos de ellos; y ya no habrá muerte, ni habrá más llanto, ni clamor, ni dolor; porque las primeras cosas pasaron.", 
+        "Salmos 9:9": "Jehová será refugio del pobre, Refugio para el tiempo de angustia."
+      },
+
+      3: {
+        "Josue 1:9": "Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.", 
+        "Juan 14:18": "No os dejaré huérfanos; vendré a vosotros.", 
+        "Hebreos 13:5": "Sean vuestras costumbres sin avaricia, contentos con lo que tenéis ahora; porque él dijo: No te desampararé, ni te dejaré;", 
+        "Isaias 49:15-16": "¿Se olvidará la mujer de lo que dio a luz, para dejar de compadecerse del hijo de su vientre? Aunque olvide ella, yo nunca me olvidaré de ti. He aquí que en las palmas de las manos te tengo esculpida; delante de mí están siempre tus muros.", 
+        "Salmos 27:10": "Aunque mi padre y mi madre me dejaran, Con todo, Jehová me recogerá.", 
+        "Mateo 28:20": "enseñándoles que guarden todas las cosas que os he mandado; y he aquí yo estoy con vosotros todos los días, hasta el fin del mundo. Amén.", 
+        "Salmos 25:16": "Mírame, y ten misericordia de mí, Porque estoy solo y afligido.", 
+        "Isaias 41:17": "Los afligidos y menesterosos buscan las aguas, y no las hay; seca está de sed su lengua; yo Jehová los oiré, yo el Dios de Israel no los desampararé.", 
+        "2 Timoteo 4:17": "Pero el Señor estuvo a mi lado, y me dio fuerzas, para que por mí fuese cumplida la predicación, y que todos los gentiles oyesen. Así fui librado de la boca del león.", 
+        "Salmos 68:5-6": "Padre de huérfanos y defensor de viudas Es Dios en su santa morada. Dios hace habitar en familia a los desamparados; Saca a los cautivos a prosperidad;", 
+        "Isaias 43:2": "Cuando pases por las aguas, yo estaré contigo; y si por los ríos, no te anegarán. Cuando pases por el fuego, no te quemarás, ni la llama arderá en ti.", 
+        "Salmos 139:7-10": "¿A dónde me iré de tu Espíritu? ¿Y a dónde huiré de tu presencia? Si subiere a los cielos, allí estás tú; Y si en el Seol hiciere mi estrado, he aquí, allí tú estás. Si tomare las alas del alba Y habitare en el extremo del mar, Aun allí me guiará tu mano, Y me asirá tu diestra.", 
+        "Deuteronomio 31:8": "Y Jehová va delante de ti; él estará contigo, no te dejará, ni te desamparará; no temas ni te intimides.", 
+        "Salmos 73:23": "Con todo, yo siempre estuve contigo; Me tomaste de la mano derecha.", 
+        "Romanos 8:38-39": "Por lo cual estoy seguro de que ni la muerte, ni la vida, ni ángeles, ni principados, ni potestades, ni lo presente, ni lo por venir, ni lo alto, ni lo profundo, ni ninguna otra cosa creada nos podrá separar del amor de Dios, que es en Cristo Jesús Señor nuestro."
+      },
+
+      4: {
+        "1 Juan 1:9": "Si confesamos nuestros pecados, él es fiel y justo para perdonar nuestros pecados, y limpiarnos de toda maldad.", 
+        "Romanos 8:1": "Ahora, pues, ninguna condenación hay para los que están en Cristo Jesús, los que no andan conforme a la carne, sino conforme al Espíritu.", 
+        "Miqueas 7:18-19": "¿Qué Dios como tú, que perdona la maldad, y olvida el pecado del remanente de su heredad? No retuvo para siempre su enojo, porque se deleita en misericordia. El volverá a tener misericordia de nosotros; sepultará nuestras iniquidades, y echará en lo profundo del mar todos nuestros pecados.", 
+        "Isaias 1:18": "Venid luego, dice Jehová, y estemos a cuenta: si vuestros pecados fueren como la grana, como la nieve serán emblanquecidos; si fueren rojos como el carmesí, vendrán a ser como blanca lana.", 
+        "Salmos 103:12": "Cuanto está lejos el oriente del occidente, Hizo alejar de nosotros nuestras rebeliones.", 
+        "Hebreos 8:12": "Porque seré propicio a sus injusticias, Y nunca más me acordaré de sus pecados y de sus iniquidades.", 
+        "2 Corintios 5:17": "De modo que si alguno está en Cristo, nueva criatura es; las cosas viejas pasaron; he aquí todas son hechas nuevas.", 
+        "Colosenses 2:13-14": "Y a vosotros, estando muertos en pecados y en la incircuncisión de vuestra carne, os dio vida juntamente con él, perdonándoos todos los pecados, anulando el acta de los decretos que había contra nosotros, que nos era contraria, quitándola de en medio y clavándola en la cruz,", 
+        "Romanos 5:1": "Justificados, pues, por la fe, tenemos paz para con Dios por medio de nuestro Señor Jesucristo;", 
+        "Isaias 43:25": "Yo, yo soy el que borro tus rebeliones por amor de mí mismo, y no me acordaré de tus pecados.", 
+        "Salmos 32:1-2": "Bienaventurado aquel cuya transgresión ha sido perdonada, y cubierto su pecado. Bienaventurado el hombre a quien Jehová no culpa de iniquidad, Y en cuyo espíritu no hay engaño.", 
+        "Jeremias 31:34": "Y no enseñará más ninguno a su prójimo, ni ninguno a su hermano, diciendo: Conoce a Jehová; porque todos me conocerán, desde el más pequeño de ellos hasta el más grande, dice Jehová; porque perdonaré la maldad de ellos, y no me acordaré más de su pecado.", 
+        "Hebreos 10:17": "añade: Y nunca más me acordaré de sus pecados y transgresiones.", 
+        "Efesios 1:7": "en quien tenemos redención por su sangre, el perdón de pecados según las riquezas de su gracia,", 
+        "Romanos 3:24": "siendo justificados gratuitamente por su gracia, mediante la redención que es en Cristo Jesús,"
+      },
+
+      5: {
+        "Salmos 23:4": "Aunque ande en valle de sombra de muerte, No temeré mal alguno, porque tú estarás conmigo; Tu vara y tu cayado me infundirán aliento.", 
+        "2 Timoteo 1:7": "Porque no nos ha dado Dios espíritu de cobardía, sino de poder, de amor y de dominio propio.", 
+        "Isaias 43:1-2": "Ahora, así dice Jehová, Creador tuyo, oh Jacob, y Formador tuyo, oh Israel: No temas, porque yo te redimí; te puse nombre, mío eres tú. Cuando pases por las aguas, yo estaré contigo; y si por los ríos, no te anegarán. Cuando pases por el fuego, no te quemarás, ni la llama arderá en ti.", 
+        "Deuteronomio 31:6": "Esforzaos y cobrad ánimo; no temáis, ni tengáis miedo de ellos, porque Jehová tu Dios es el que va contigo; no te dejará, ni te desamparará.", 
+        "Salmos 118:6": "Jehová está conmigo; no temeré Lo que me pueda hacer el hombre.", 
+        "Josue 1:9": "Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.", 
+        "Isaias 41:13": "Porque yo Jehová soy tu Dios, quien te sostiene de tu mano derecha, y te dice: No temas, yo te ayudo.", 
+        "Salmos 56:3-4": "En el día que temo, Yo en ti confío. En Dios alabaré su palabra; En Dios he confiado; no temeré; ¿Qué puede hacerme el hombre?", 
+        "Salmos 27:1": "Jehová es mi luz y mi salvación; ¿de quién temeré? Jehová es la fortaleza de mi vida; ¿de quién he de atemorizarme?", 
+        "Juan 14:27": "La paz os dejo, mi paz os doy; yo no os la doy como el mundo la da. No se turbe vuestro corazón, ni tenga miedo.", 
+        "Romanos 8:15": "Pues no habéis recibido el espíritu de esclavitud para estar otra vez en temor, sino que habéis recibido el espíritu de adopción, por el cual clamamos: ¡Abba, Padre!", 
+        "Isaias 12:2": "He aquí Dios es salvación mía; me aseguraré y no temeré; porque mi fortaleza y mi canción es JAH Jehová, quien ha sido salvación para mí.", 
+        "Salmos 46:1-2": "Dios es nuestro amparo y fortaleza, Nuestro pronto auxilio en las tribulaciones. Por tanto, no temeremos, aunque la tierra sea removida, Y se traspasen los montes al corazón del mar;", 
+        "Proverbios 29:25": "El temor del hombre pondrá lazo; Mas el que confía en Jehová será exaltado.", 
+        "Hebreos 13:6": "de manera que podemos decir confiadamente: El Señor es mi ayudador; no temeré Lo que me pueda hacer el hombre."
+      },
+
+      6: {
+        "Salmos 139:13-14": "Porque tú formaste mis entrañas; Tú me hiciste en el vientre de mi madre. Te alabaré; porque formidables, maravillosas son tus obras; Estoy maravillado, Y mi alma lo sabe muy bien.", 
+        "Jeremias 29:11": "Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis.", 
+        "Efesios 2:10": "Porque somos hechura suya, creados en Cristo Jesús para buenas obras, las cuales Dios preparó de antemano para que anduviésemos en ellas.", 
+        "Romanos 8:37": "Antes, en todas estas cosas somos más que vencedores por medio de aquel que nos amó", 
+        "Isaias 43:4": "Porque a mis ojos fuiste de gran estima, fuiste honorable, y yo te amé; daré, pues, hombres por ti, y naciones por tu vida.", 
+        "Filipenses 4:13": "Todo lo puedo en Cristo que me fortalece.", 
+        "1 Pedro 2:9": "Mas vosotros sois linaje escogido, real sacerdocio, nación santa, pueblo adquirido por Dios, para que anunciéis las virtudes de aquel que os llamó de las tinieblas a su luz admirable;", 
+        "2 Corintios 12:9-10": "Y me ha dicho: Bástate mi gracia; porque mi poder se perfecciona en la debilidad. Por tanto, de buena gana me gloriaré más bien en mis debilidades, para que repose sobre mí el poder de Cristo. Por lo cual, por amor a Cristo me gozo en las debilidades, en afrentas, en necesidades, en persecuciones, en angustias; porque cuando soy débil, entonces soy fuerte.", 
+        "Isaias 41:9-10": "Porque te tomé de los confines de la tierra, y de tierras lejanas te llamé, y te dije: Mi siervo eres tú; te escogí, y no te deseché. No temas, porque yo estoy contigo; no desmayes, porque yo soy tu Dios que te esfuerzo; siempre te ayudaré, siempre te sustentaré con la diestra de mi justicia.", 
+        "Galatas 2:20": "Con Cristo estoy juntamente crucificado, y ya no vivo yo, mas vive Cristo en mí; y lo que ahora vivo en la carne, lo vivo en la fe del Hijo de Dios, el cual me amó y se entregó a sí mismo por mí.", 
+        "1 Samuel 16:7": "Y Jehová respondió a Samuel: No mires a su parecer, ni a lo grande de su estatura, porque yo lo desecho; porque Jehová no mira lo que mira el hombre; pues el hombre mira lo que está delante de sus ojos, pero Jehová mira el corazón.", 
+        "Juan 1:12": "Mas a todos los que le recibieron, a los que creen en su nombre, les dio potestad de ser hechos hijos de Dios;", 
+        "1 Juan 3:1": "Mirad cuál amor nos ha dado el Padre, para que seamos llamados hijos de Dios; por esto el mundo no nos conoce, porque no le conoció a él.", 
+        "Deuteronomio 7:6": "Porque tú eres pueblo santo para Jehová tu Dios; Jehová tu Dios te ha escogido para serle un pueblo especial, más que todos los pueblos que están sobre la tierra.", 
+        "Sofonias 3:17": "Jehová está en medio de ti, poderoso, él salvará; se gozará sobre ti con alegría, callará de amor, se regocijará sobre ti con cánticos."
+      }
+    };
+
+    let ytPlayer;
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('player', {
+        height: '1',
+        width: '1',
+        videoId: 'Zr0GQHZshGI',
+        playerVars: {
+          autoplay: 0,
+          loop: 1,
+          playlist: 'Zr0GQHZshGI',
+          controls: 0,
+          modestbranding: 1
+  }
+});
+    }
+
+    function renderMenu() {
+      box.style.backgroundImage = "";
+      overlayContent.innerHTML = `
+        <h2>Selecciona con lo que estés batallando</h2>
+        <button id="mainBtn">✨ Opciones ✨</button>
+        <div id="buttonContainer" class="hidden">
+          <button class="optionBtn ansiedad" data-type="1">Ansiedad</button>
+          <button class="optionBtn depresion" data-type="2">Depresión</button>
+          <button class="optionBtn soledad" data-type="3">Soledad</button>
+          <button class="optionBtn culpa" data-type="4">Culpa</button>
+          <button class="optionBtn miedo" data-type="5">Miedo</button>
+          <button class="optionBtn inseguridad" data-type="6">Inseguridad</button>
+        </div>
+      `;
+
+      const mainBtn = document.getElementById("mainBtn");
+      mainBtn.addEventListener("click", () => {
+  document.getElementById("buttonContainer").classList.toggle("hidden");
+  if (ytPlayer && ytPlayer.playVideo) { 
+    ytPlayer.playVideo(); // esto se disparará después del toque
+  }
+});
+
+      document.querySelectorAll(".optionBtn").forEach(btn => {
+        btn.addEventListener("click", () => showVerse(btn.getAttribute("data-type")));
+      });
+    }
+
+    function showVerse(type) {
+      const verseGroup = verses[type];
+      const keys = Object.keys(verseGroup);
+      const randomIndex = Math.floor(Math.random() * keys.length);
+      const selectedVerse = keys[randomIndex];
+      const verseText = verseGroup[selectedVerse];
+
+      const randomImg = getRandomImage();
+      box.style.backgroundImage = `url('${randomImg}')`;
+
+      overlayContent.innerHTML = `
+        <h2>📖 ${selectedVerse}</h2>
+        <p>${verseText}</p>
+        <br>
+        <button id="backBtn">⬅ Regresar</button>
+      `;
+
+      document.getElementById("backBtn").addEventListener("click", renderMenu);
+    }
+
+    renderMenu();
+  </script>
+
+  <footer>
+    <p>Hecho con amor por Brandon Barraza</p>
+  </footer>
+</body>
+</html>
